@@ -25,6 +25,14 @@ $$
 
 ![](https://github.com/user-attachments/assets/20b8f598-ec31-4c7b-9063-ffbf4d1ff496)
 
+计算一下，MHA 对一个 TOKEN，需要保存多少的 kvcache 呢？
+
+```
+KV size = 2 \
+          * l（模型层数）\
+          * n_h（每层head数量）\
+          * d_h（单个head的维度）
+```
 
 # KV 缓存压缩方案
 
@@ -43,13 +51,55 @@ $$
 
 这样的话，多个头就只有 Q 不同了，Q 的维度还是 512，需要按照不同的头进行切分。
 
+```
+对于 MQA
+
+KV size = 2 \
+          * l（模型层数）\
+          * d_h（单个head的维度）
+```
+
 ## GQA：分组，几个头公用 K 和 V
 
 GQA 比 MQA 进一步，分成了几个组，避免 K/V 太少。
 
 ![](https://github.com/user-attachments/assets/6d2ca594-ad90-411c-b5b2-a485294b7183)
 
+```
+对于 GQA 
+
+KV size = 2 \
+          * l（模型层数）\
+          * d_h（单个head的维度）\
+          * group_num（分组的数量）
+```
+
 ## MLA: 
+
+> 我们通过 https://zhuanlan.zhihu.com/p/16730036197 来学习一下 MLA
+
+对于
+
+* Q：
+  1. 将 $h_t$ 压缩到一个 latent 向量， $c_t^Q = W^{DQ}h_t$
+  2. 后续计算的时候再还原到原本的大小， $[q_{t,1}^C, ...] = q_t^C = W^{UQ}c_t^Q$
+  3. 计算rope部分，对压缩的结果应用 rope 变换，Q 就是 $[q_{t,1}^R, ...] = q_t^R = RoPE(W^{QR}c_t^Q)$
+  4. 然后把 2和3 得到的 C 部分和 Rope 部分 concat 到一起，得到 $q_{t,i}=[q_{t,i}^C; q_{t,i}^R]$
+* K 和 V: 
+  1. 将 $h_t$ 压缩到一个 latent 向量 $c_t^{KV}$ （注意：kv用同一个）
+  2. 然后用一个上投影矩阵分别还原到原本的大小 $k_t^c, v_t^c$
+  3. 计算 rope 部分，对 k 来应用 rope 变换，k 就得到了 $k_t^R = RoPE(W^{KR}h_t)$
+  4. 然后把 2和3 得到的 C 部分和 Rope 部分 concat 到一起，得到 $k_{t,i}=[k_{t,i}^C; k_{t,i}^R]$，v 就正常处理
+
+> 这里 kv 有些细节是，k 的 rope 计算，直接从 $h_t$ 得到的结果，所以是个类似 MQA 的计算，所有头共享一个 k 的 rope 部分
+
+最后将 QKV 结合起来，
+
+$$
+QK^T = [q_{t,i}^C; q_{t,i}^R] \times [k_{t,i}^C; k_{t,i}^R]^T = q_{t,i}^Ck_{t,i}^C + q_{t,i}^Rk_{t,i}^R
+$$
+
+可以看到，刚好抽出来了一个 Rope 的部分单独乘积计算结果
 
 [^1]: https://docs.google.com/document/d/105Cw-oZsxSc-lc8LnepI1FlC5h87Fdhrwd899mRGuYo/edit?tab=t.0
 [^2]: https://zhuanlan.zhihu.com/p/19663561530
