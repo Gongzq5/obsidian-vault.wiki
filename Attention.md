@@ -23,7 +23,7 @@ $$
 
 我们上面谈到的一个 QKV 作为一个头，MHA 就是有多组不同的 QKV，使得 QKV 可以捕捉到语义信息里不同的部分。[^1]
 
-<img width="992" height="612" alt="image" src="https://github.com/user-attachments/assets/20b8f598-ec31-4c7b-9063-ffbf4d1ff496" />
+![](https://github.com/user-attachments/assets/20b8f598-ec31-4c7b-9063-ffbf4d1ff496)
 
 
 # KV 缓存压缩方案
@@ -47,7 +47,7 @@ $$
 
 GQA 比 MQA 进一步，分成了几个组，避免 K/V 太少。
 
-<img width="1714" height="670" alt="image" src="https://github.com/user-attachments/assets/6d2ca594-ad90-411c-b5b2-a485294b7183" />
+![](https://github.com/user-attachments/assets/6d2ca594-ad90-411c-b5b2-a485294b7183)
 
 ## MLA: 
 
