@@ -101,6 +101,15 @@ $$
 
 可以看到，刚好抽出来了一个 Rope 的部分单独乘积计算结果
 
+```
+对于 MLA
+
+KV size = (c_k^{KV} + k_t^R) * l（模型层数）\
+        = (d_c + k_r) * l \
+( 这里，deepseek 的选择是，d_c = 4 * d_h，k_r = d_h / 2 )
+        = 4.5 * d_h * l
+```
+
 [^1]: https://docs.google.com/document/d/105Cw-oZsxSc-lc8LnepI1FlC5h87Fdhrwd899mRGuYo/edit?tab=t.0
 [^2]: https://zhuanlan.zhihu.com/p/19663561530
 [^3]: https://zhuanlan.zhihu.com/p/686149289
