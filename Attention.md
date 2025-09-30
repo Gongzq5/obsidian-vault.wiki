@@ -110,6 +110,28 @@ KV size = (c_k^{KV} + k_t^R) * l（模型层数）\
         = 4.5 * d_h * l
 ```
 
+## DSA (Deepseek Sparse Attention)
+
+![](https://github.com/user-attachments/assets/041764ec-53a8-4cde-95c5-daed1d953e84)
+
+DSA 的基本思路是，
+
+1. 粗筛：使用了一个多头的 indexer，可以快速的计算出当前 token 和过往历史中哪些 token 更相关。
+2. 精排：计算出这个结果以后，Attention 就只需要计算粗筛后那些历史 token 就可以了。
+
+公式可以看一下
+
+$$
+I_{t,s} = \sum_{j=1}^{H^I} w_{t,j}^{I} \cdot ReLU(q_{t,j}^I \cdot k_s^I)
+$$
+
+其中，
+- $H^I$ 表示了 indexer 有多少个头
+- $q, w$ 都是直接从 $h_t$ 就可以算出来的
+- $k_s^I$ 是过往的 token 的 key
+
+形象化的理解一下，$w$ 就是 indexer 的每个头对于当前这个 token 的重要程度。
+
 [^1]: https://docs.google.com/document/d/105Cw-oZsxSc-lc8LnepI1FlC5h87Fdhrwd899mRGuYo/edit?tab=t.0
 [^2]: https://zhuanlan.zhihu.com/p/19663561530
 [^3]: https://zhuanlan.zhihu.com/p/686149289
